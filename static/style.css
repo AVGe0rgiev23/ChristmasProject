@@ -1,128 +1,677 @@
-/* Основни стилове - временна версия. Пълният коледен дизайн идва на етап 7. */
+/* =====================================================================
+   Работилницата на Дядо Коледа - коледен дизайн (само HTML + CSS)
+   Без външни библиотеки, шрифтове и JavaScript - работи без интернет.
+
+   Съдържание
+    1. Променливи (цветове, шрифтове)
+    2. Основа
+    3. Ефекти: северно сияние, сняг
+    4. Заглавна част: гирлянд и меню
+    5. Общи компоненти: карти, бутони, форми, съобщения
+    6. Начална страница
+    7. Подаръци
+    8. Деца
+    9. Писмо до Дядо Коледа
+   10. Отчет
+   11. Страница 404
+   12. Адаптивност (телефон)
+   13. Намалено движение и печат
+   ===================================================================== */
+
+
+/* ---------- 1. Променливи ---------- */
 :root {
+  --night: #0b1f2a;
+  --night-2: #0e2a33;
+  --pine: #1f6b45;
+  --pine-light: #4be38a;
   --red: #c62828;
-  --green: #14532d;
+  --red-light: #ff7b7b;
   --gold: #f5c542;
+  --gold-soft: #ffe08a;
   --snow: #f8fbff;
-  --ink: #1f2937;
+  --ink: #e9f1f5;
+  --muted: #a9bcc6;
+
+  --glass: rgba(255, 255, 255, 0.07);
+  --glass-strong: rgba(255, 255, 255, 0.13);
+  --glass-border: rgba(245, 197, 66, 0.28);
+  --radius: 18px;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+
+  --font-body: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-title: Georgia, "Times New Roman", serif;
+  --font-hand: "Segoe Script", "Brush Script MT", "Lucida Handwriting", "Comic Sans MS", cursive;
 }
 
-* { box-sizing: border-box; }
+
+/* ---------- 2. Основа ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  min-height: 100%;
+  color-scheme: dark;
+  background-color: var(--night-2);          /* резервен цвят, ако градиентът не се покаже */
+  background-image: linear-gradient(160deg, var(--night) 0%, var(--night-2) 55%, #14301f 100%);
+}
 
 body {
   margin: 0;
-  font-family: "Segoe UI", Arial, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-body);
   color: var(--ink);
-  background: var(--snow);
-  line-height: 1.5;
+  line-height: 1.55;
+  overflow-x: hidden;
 }
 
-.site-header { background: var(--green); color: white; padding: 1rem 2rem; }
-.site-title { margin: 0 0 .5rem; font-size: 1.5rem; font-weight: bold; }
-.menu a { color: var(--gold); margin-right: 1.25rem; text-decoration: none; font-weight: bold; }
-.menu a:hover { text-decoration: underline; }
+h1, h2, h3 { font-family: var(--font-title); line-height: 1.2; margin: 0 0 .6rem; }
+h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); color: var(--gold-soft); }
+h2 { font-size: clamp(1.25rem, 2.5vw, 1.6rem); color: var(--gold); }
+p { margin: 0 0 1rem; }
+a { color: var(--gold); }
+a:hover { color: var(--gold-soft); }
+::selection { background: var(--gold); color: var(--night); }
 
-.container { max-width: 960px; margin: 1.5rem auto; padding: 0 1rem; }
-.site-footer { text-align: center; padding: 1.5rem; color: var(--green); }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
 
-h1, h2 { color: var(--red); }
+.container { width: 100%; max-width: 1040px; margin: 2.4rem auto 3rem; padding: 0 1.25rem; flex: 1; }
+.empty { color: var(--muted); font-style: italic; }
+.lead { font-size: 1.15rem; color: var(--ink); }
 
-.hero { text-align: center; padding: 2rem 0; }
-.countdown { font-size: 1.5rem; margin-top: 1.5rem; }
-.countdown strong { color: var(--red); font-size: 2.5rem; }
 
-table { width: 100%; border-collapse: collapse; background: white; }
-th { background: var(--green); color: white; text-align: left; }
-th, td { padding: .6rem .8rem; border-bottom: 1px solid #e5e7eb; }
-
-.filters { margin: 1rem 0; }
-.filters a {
-  display: inline-block; margin: 0 .4rem .4rem 0; padding: .3rem .8rem;
-  border: 1px solid var(--green); border-radius: 999px;
-  color: var(--green); text-decoration: none;
+/* ---------- 3. Ефекти: северно сияние и сняг (чист CSS, без JavaScript) ----------
+   Четири слоя зад съдържанието (z-index: -1). Движат се само с transform,
+   така че работят плавно и на слаби компютри. */
+html::before, html::after, body::before, body::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+  will-change: transform;
 }
-.filters a.active { background: var(--green); color: white; }
-.filters a.sort { border-style: dashed; }
 
-.badge { padding: .1rem .6rem; border-radius: 999px; font-size: .9rem; color: white; }
-.badge-nice { background: var(--green); }
-.badge-naughty { background: var(--red); }
+/* северно сияние */
+html::before {
+  inset: -20%;
+  background:
+    radial-gradient(40% 35% at 25% 20%, rgba(75, 227, 138, 0.30), transparent 70%),
+    radial-gradient(35% 30% at 78% 14%, rgba(229, 72, 77, 0.20), transparent 70%),
+    radial-gradient(40% 40% at 60% 85%, rgba(245, 197, 66, 0.12), transparent 70%);
+  animation: aurora 28s ease-in-out infinite alternate;
+}
 
-.empty { color: #6b7280; font-style: italic; }
+/* сняг: далечен, среден и близък слой */
+html::after, body::before, body::after {
+  left: -400px;
+  top: -400px;
+  width: calc(100% + 400px);
+  height: calc(100% + 400px);
+}
+html::after {
+  background-size: 200px 200px;
+  background-image:
+    radial-gradient(circle at 30px 40px, rgba(255, 255, 255, .75) 0 1.2px, transparent 2px),
+    radial-gradient(circle at 120px 90px, rgba(255, 255, 255, .6) 0 1px, transparent 1.8px),
+    radial-gradient(circle at 170px 20px, rgba(255, 255, 255, .7) 0 1.2px, transparent 2px),
+    radial-gradient(circle at 70px 160px, rgba(255, 255, 255, .55) 0 1px, transparent 1.8px),
+    radial-gradient(circle at 150px 150px, rgba(255, 255, 255, .7) 0 1.2px, transparent 2px);
+  animation: snow-far 26s linear infinite;
+}
+body::before {
+  background-size: 300px 300px;
+  background-image:
+    radial-gradient(circle at 50px 60px, rgba(255, 255, 255, .85) 0 2px, transparent 3px),
+    radial-gradient(circle at 200px 30px, rgba(255, 255, 255, .8) 0 1.6px, transparent 2.6px),
+    radial-gradient(circle at 120px 140px, rgba(255, 255, 255, .85) 0 2px, transparent 3px),
+    radial-gradient(circle at 260px 190px, rgba(255, 255, 255, .8) 0 1.6px, transparent 2.6px),
+    radial-gradient(circle at 70px 250px, rgba(255, 255, 255, .85) 0 2px, transparent 3px),
+    radial-gradient(circle at 220px 270px, rgba(255, 255, 255, .8) 0 1.6px, transparent 2.6px);
+  animation: snow-mid 18s linear infinite;
+}
+body::after {
+  background-size: 400px 400px;
+  background-image:
+    radial-gradient(circle at 90px 80px, rgba(255, 255, 255, .95) 0 3px, transparent 4.5px),
+    radial-gradient(circle at 300px 160px, rgba(255, 255, 255, .9) 0 2.6px, transparent 4px),
+    radial-gradient(circle at 180px 300px, rgba(255, 255, 255, .95) 0 3px, transparent 4.5px),
+    radial-gradient(circle at 350px 340px, rgba(255, 255, 255, .9) 0 2.6px, transparent 4px);
+  animation: snow-near 13s linear infinite;
+  opacity: .8;
+}
 
+@keyframes aurora { to { transform: translate3d(5%, 4%, 0) scale(1.1); } }
+@keyframes snow-far { to { transform: translate3d(0, 200px, 0); } }
+@keyframes snow-mid { to { transform: translate3d(300px, 300px, 0); } }
+@keyframes snow-near { to { transform: translate3d(400px, 400px, 0); } }
+
+
+/* ---------- 4. Заглавна част: гирлянд и меню ---------- */
+.site-header {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem 1.5rem;
+  padding: 1.1rem 1.5rem;
+  background: linear-gradient(180deg, rgba(11, 31, 42, .92), rgba(11, 31, 42, .6));
+  backdrop-filter: blur(8px);
+  border-bottom: 2px solid rgba(245, 197, 66, .35);
+  margin-bottom: 14px;                       /* място за висящите лампички */
+}
+
+/* гирлянд: два реда лампички, които примигват на смени */
+.site-header::before, .site-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -16px;
+  height: 28px;
+  pointer-events: none;
+  background-repeat: repeat-x;
+  background-size: 160px 28px;
+  animation: twinkle 2.6s ease-in-out infinite;
+}
+.site-header::before {
+  background-image:
+    radial-gradient(circle at 20px 14px, #ff5a5f 0 4px, rgba(255, 90, 95, .45) 5px, transparent 13px),
+    radial-gradient(circle at 100px 14px, #4be38a 0 4px, rgba(75, 227, 138, .45) 5px, transparent 13px);
+}
+.site-header::after {
+  background-position: 60px 0;
+  background-image:
+    radial-gradient(circle at 20px 14px, #ffd24d 0 4px, rgba(255, 210, 77, .5) 5px, transparent 13px),
+    radial-gradient(circle at 100px 14px, #5aa9ff 0 4px, rgba(90, 169, 255, .45) 5px, transparent 13px);
+  animation-delay: 1.3s;
+}
+@keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+
+.brand { display: flex; align-items: center; gap: .6rem; text-decoration: none; color: var(--snow); }
+.brand-icon { font-size: 2rem; filter: drop-shadow(0 0 8px rgba(245, 197, 66, .6)); }
+.brand-text { font-family: var(--font-title); font-size: 1.25rem; }
+.brand-text strong {
+  background: linear-gradient(90deg, var(--gold-soft), var(--gold), #ff9f43);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.menu { display: flex; flex-wrap: wrap; gap: .4rem; }
+.menu a {
+  padding: .45rem 1rem;
+  border-radius: 999px;
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 600;
+  border: 1px solid transparent;
+  transition: background .2s, color .2s, border-color .2s, transform .15s;
+}
+.menu a:hover { background: var(--glass-strong); transform: translateY(-1px); }
+.menu a.active { background: var(--gold); color: var(--night); }
+
+.site-footer { text-align: center; padding: 1.5rem 1rem 2rem; color: var(--muted); }
+
+
+/* ---------- 5. Общи компоненти ---------- */
+/* стъклена карта */
+.card, .form, .report-box, .stat, .hero, .feature, .child-card, .gift-card, .slot {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(10px);
+}
+
+/* бутони */
 .button {
-  display: inline-block; padding: .5rem 1rem; border-radius: 6px;
-  background: var(--red); color: white; text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .65rem 1.3rem;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #e5484d, var(--red));
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(198, 40, 40, .45);
+  transition: transform .15s, box-shadow .15s, filter .15s;
 }
+.button:hover { color: #fff; transform: translateY(-2px); box-shadow: 0 10px 24px rgba(198, 40, 40, .55); filter: brightness(1.08); }
+.button:active { transform: translateY(0) scale(.98); }
+.button-ghost { background: transparent; color: var(--gold); border: 1px solid var(--gold); box-shadow: none; }
+.button-ghost:hover { background: rgba(245, 197, 66, .12); color: var(--gold-soft); box-shadow: none; }
+.button-good { background: linear-gradient(180deg, #2f9e62, var(--pine)); box-shadow: 0 6px 18px rgba(31, 107, 69, .55); }
+.button-bad { background: linear-gradient(180deg, #e5484d, var(--red)); }
+.button-big { padding: .9rem 1.8rem; font-size: 1.1rem; }
 
-/* Съобщения: успех и грешка се различават визуално */
-.flash { padding: .75rem 1rem; margin-bottom: 1rem; border-radius: 6px; border-left: 6px solid; }
-.flash-success { background: #e8f5e9; border-color: var(--green); color: var(--green); }
-.flash-error { background: #fdecea; border-color: var(--red); color: var(--red); }
-
-/* ---------- Форми ---------- */
-.form { max-width: 520px; background: white; padding: 1.25rem; border-radius: 10px; border: 1px solid #e5e7eb; }
-.field { margin-bottom: 1rem; }
-.field label { display: block; font-weight: bold; margin-bottom: .25rem; }
+/* форми */
+.form { max-width: 560px; padding: 1.6rem; }
+.field { margin-bottom: 1.1rem; }
+.field label { display: block; font-weight: 600; margin-bottom: .3rem; color: var(--gold-soft); }
 .field input {
-  width: 100%; padding: .55rem .7rem; font-size: 1rem;
-  border: 1px solid #9ca3af; border-radius: 6px;
+  width: 100%;
+  padding: .7rem .9rem;
+  font: inherit;
+  color: var(--snow);
+  background: rgba(255, 255, 255, .08);
+  border: 1px solid rgba(255, 255, 255, .25);
+  border-radius: 10px;
+  transition: border-color .2s, box-shadow .2s, background .2s;
 }
-.field input:focus { outline: 3px solid var(--gold); border-color: var(--green); }
+.field input:hover { background: rgba(255, 255, 255, .12); }
+.field input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(245, 197, 66, .35); }
+.form .button { margin-right: .4rem; }
 
-button.button { border: 0; cursor: pointer; font-size: 1rem; }
-.button-ghost { background: transparent; color: var(--green); border: 1px solid var(--green); }
-.button-good { background: var(--green); }
-.button-bad { background: var(--red); }
-.deeds { margin: 1rem 0; }
-.deeds .button { margin-right: .5rem; }
-
-/* ---------- Избор на вид подарък (само CSS, без JavaScript) ---------- */
-.kind-switch { border: 0; padding: 0; margin: 0 0 1rem; }
-.kind-switch legend { font-weight: bold; margin-bottom: .4rem; }
-.kind-switch input[type="radio"] { position: absolute; opacity: 0; }
+/* избор на вид подарък - само CSS: радио бутоните и полетата са съседи */
+.kind-switch { border: 0; padding: 0; margin: 0 0 1.1rem; }
+.kind-switch legend { font-weight: 600; margin-bottom: .5rem; padding: 0; color: var(--gold-soft); }
+.kind-switch input[type="radio"] { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .kind-switch .pill {
-  display: inline-block; margin: 0 .4rem .6rem 0; padding: .35rem 1rem;
-  border: 1px solid var(--green); border-radius: 999px; cursor: pointer; color: var(--green);
+  display: inline-block;
+  margin: 0 .4rem .7rem 0;
+  padding: .4rem 1.1rem;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  color: var(--gold);
+  cursor: pointer;
+  transition: background .2s, color .2s, transform .15s;
 }
-.kind-switch input:checked + .pill { background: var(--green); color: white; }
-.kind-switch input:focus-visible + .pill { outline: 3px solid var(--gold); }
+.kind-switch .pill:hover { background: rgba(245, 197, 66, .15); transform: translateY(-1px); }
+.kind-switch input:checked + .pill { background: var(--gold); color: var(--night); font-weight: 700; }
+.kind-switch input:focus-visible + .pill { outline: 3px solid var(--gold-soft); outline-offset: 2px; }
 .kind-fields { display: none; }
-/* Поддържа до 8 вида подаръци - нов вид се появява без промяна на CSS */
+/* поддържа до 8 вида подаръци - нов вид се появява без промяна на CSS */
 #kind-1:checked ~ .kind-fields-1, #kind-2:checked ~ .kind-fields-2,
 #kind-3:checked ~ .kind-fields-3, #kind-4:checked ~ .kind-fields-4,
 #kind-5:checked ~ .kind-fields-5, #kind-6:checked ~ .kind-fields-6,
-#kind-7:checked ~ .kind-fields-7, #kind-8:checked ~ .kind-fields-8 { display: block; }
+#kind-7:checked ~ .kind-fields-7, #kind-8:checked ~ .kind-fields-8 { display: block; animation: fade-up .3s ease-out; }
 
-/* ---------- Писмо до Дядо Коледа ---------- */
-.wish-list { list-style: none; padding: 0; margin: 0 0 1rem; }
-.wish-list li { background: white; border: 1px solid #e5e7eb; border-radius: 8px; margin-bottom: .5rem; }
-.wish-list label { display: block; padding: .6rem .9rem; cursor: pointer; }
-.wish-list input { margin-right: .6rem; }
-.wish-kind { color: #6b7280; margin-left: .5rem; font-size: .9rem; }
-.wish-note { color: var(--red); margin-left: .5rem; font-size: .9rem; }
-.wish-list li.unsuitable { opacity: .55; }
-.wish-list li.unsuitable label { cursor: not-allowed; }
+/* съобщения: успехът и грешката се различават по цвят, икона и движение */
+.flash {
+  position: relative;
+  margin-bottom: 1rem;
+  padding: .85rem 1rem .85rem 3.2rem;
+  border: 1px solid;
+  border-radius: 12px;
+  backdrop-filter: blur(8px);
+  animation: slide-in .4s ease-out;
+}
+.flash::before {
+  position: absolute;
+  left: 1rem;
+  top: 50%;
+  width: 1.6rem;
+  height: 1.6rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  transform: translateY(-50%);
+  font-weight: 900;
+  color: var(--night);
+}
+.flash-success { background: rgba(75, 227, 138, .16); border-color: var(--pine-light); color: #d3f8e2; }
+.flash-success::before { content: "✔"; background: var(--pine-light); }
+.flash-error { background: rgba(255, 123, 123, .16); border-color: var(--red-light); color: #ffe0e0; animation: slide-in .4s ease-out, shake .5s .4s; }
+.flash-error::before { content: "✖"; background: var(--red-light); }
 
-/* ---------- Отчет ---------- */
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 1rem 0 1.5rem; }
-.stat { background: white; border: 1px solid #e5e7eb; border-top: 4px solid var(--gold); border-radius: 10px; padding: 1rem; text-align: center; }
-.stat-value { display: block; font-size: 1.8rem; font-weight: bold; color: var(--red); }
-.stat-label { color: #6b7280; }
+@keyframes slide-in { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+@keyframes fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
-.report-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; }
-.report-box { background: white; border: 1px solid #e5e7eb; border-radius: 10px; padding: 0 1rem 1rem; }
-.report-nice { border-top: 4px solid var(--green); }
-.report-naughty { border-top: 4px solid var(--red); }
+/* значки */
+.badge { display: inline-block; padding: .15rem .8rem; border-radius: 999px; font-size: .85rem; font-weight: 700; }
+.badge-nice { background: rgba(75, 227, 138, .18); color: var(--pine-light); border: 1px solid var(--pine-light); }
+.badge-naughty { background: rgba(255, 123, 123, .16); color: var(--red-light); border: 1px solid var(--red-light); }
+
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1.2rem; }
+.page-head { margin-bottom: 1.2rem; }
+.page-head p { color: var(--muted); margin: 0; }
+
+
+/* ---------- 6. Начална страница ---------- */
+.hero {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 2.2rem;
+  overflow: hidden;
+}
+.eyebrow { text-transform: uppercase; letter-spacing: .18em; font-size: .78rem; color: var(--gold); font-weight: 700; margin-bottom: .6rem; }
+.hero h1 {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  background: linear-gradient(90deg, var(--snow), var(--gold-soft) 45%, var(--gold));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hero-art { display: flex; justify-content: center; }
+.tree { width: min(260px, 100%); height: auto; filter: drop-shadow(0 12px 24px rgba(0, 0, 0, .5)); animation: float 6s ease-in-out infinite; }
+.tree .bulb { animation: twinkle 2.2s ease-in-out infinite; }
+.tree .bulb:nth-of-type(2n) { animation-delay: .7s; }
+.tree .bulb:nth-of-type(3n) { animation-delay: 1.4s; }
+.tree .star { animation: twinkle 3s ease-in-out infinite; transform-origin: 100px 22px; }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+/* обратно броене: цифрите са плочки */
+.countdown { margin: 1.4rem 0; }
+.countdown-title { color: var(--muted); margin-bottom: .5rem; }
+.countdown-tiles { display: flex; align-items: center; gap: .5rem; }
+.digit {
+  display: grid;
+  place-items: center;
+  width: 3.4rem;
+  height: 4.4rem;
+  font-family: var(--font-title);
+  font-size: 2.8rem;
+  font-weight: 700;
+  color: var(--gold-soft);
+  background: linear-gradient(180deg, #1d4a52 0%, #1d4a52 49%, #12363c 50%, #12363c 100%);
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .35), 0 6px 14px rgba(0, 0, 0, .4);
+  text-shadow: 0 0 14px rgba(245, 197, 66, .6);
+}
+.unit { margin-left: .5rem; font-size: 1.3rem; color: var(--gold); font-weight: 700; }
+.countdown-today { font-family: var(--font-title); font-size: 1.8rem; color: var(--gold-soft); }
+.hero-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+
+.features { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.1rem; margin-top: 1.5rem; }
+.feature { display: block; padding: 1.4rem; text-decoration: none; color: var(--ink); transition: transform .2s, border-color .2s, box-shadow .2s; }
+.feature:hover { transform: translateY(-5px); border-color: var(--gold); box-shadow: 0 16px 36px rgba(0, 0, 0, .45); color: var(--ink); }
+.feature-icon { display: block; font-size: 2.2rem; margin-bottom: .4rem; }
+.feature h3 { color: var(--gold); margin-bottom: .25rem; }
+.feature p { color: var(--muted); margin: 0; }
+
+
+/* ---------- 7. Подаръци ---------- */
+.filters { display: flex; flex-wrap: wrap; gap: .4rem; }
+.filters a {
+  padding: .4rem 1rem;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  color: var(--gold);
+  text-decoration: none;
+  transition: background .2s, color .2s, transform .15s;
+}
+.filters a:hover { background: rgba(245, 197, 66, .15); transform: translateY(-1px); }
+.filters a.active { background: var(--gold); color: var(--night); font-weight: 700; }
+.filters a.sort { border-style: dashed; }
+
+.gift-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1.1rem; list-style: none; padding: 0; margin: 0; }
+
+/* карта на подарък: цветна лента в ъгъла според вида */
+.gift-card {
+  --accent: var(--gold);
+  position: relative;
+  overflow: hidden;
+  padding: 1.3rem 1.2rem 1.1rem;
+  transition: transform .2s, border-color .2s, box-shadow .2s;
+}
+.gift-card:hover { transform: translateY(-5px) rotate(-.4deg); border-color: var(--accent); box-shadow: 0 16px 36px rgba(0, 0, 0, .45), 0 0 0 1px var(--accent); }
+.gift-card[data-kind="Играчка"] { --accent: #ff7b7b; }
+.gift-card[data-kind="Книга"] { --accent: #4be38a; }
+.gift-card[data-kind="Сладкиш"] { --accent: #f5c542; }
+.gift-card[data-kind="Въглен"] { --accent: #98a6b1; }
+
+.gift-card::before {                         /* лентата в ъгъла */
+  content: attr(data-kind);
+  position: absolute;
+  top: 18px;
+  right: -46px;
+  width: 160px;
+  padding: .2rem 0;
+  text-align: center;
+  transform: rotate(45deg);
+  background: var(--accent);
+  color: #10202a;
+  font-size: .7rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .35);
+}
+.gift-icon { display: block; font-size: 2.6rem; line-height: 1; margin-bottom: .6rem; }
+.gift-icon::before { content: "🎁"; }
+.gift-card[data-kind="Играчка"] .gift-icon::before { content: "🧸"; }
+.gift-card[data-kind="Книга"] .gift-icon::before { content: "📖"; }
+.gift-card[data-kind="Сладкиш"] .gift-icon::before { content: "🍬"; }
+.gift-card[data-kind="Въглен"] .gift-icon::before { content: "🪨"; }
+.gift-name { font-family: var(--font-title); font-size: 1.15rem; font-weight: 700; color: var(--snow); margin-bottom: .3rem; }
+.gift-meta { color: var(--muted); font-size: .92rem; margin-bottom: .6rem; }
+.gift-price { font-size: 1.35rem; font-weight: 800; color: var(--gold); }
+
+
+/* ---------- 8. Деца ---------- */
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  font-family: var(--font-title);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #10202a;
+  background: linear-gradient(135deg, var(--gold-soft), #ff9f43);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, .14), 0 6px 14px rgba(0, 0, 0, .4);
+}
+.avatar.is-naughty { background: linear-gradient(135deg, #ffb3b3, #ff6b6b); }
+.avatar-lg { width: 96px; height: 96px; font-size: 2.6rem; }
+
+.child-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.1rem; }
+.child-card {
+  display: block;
+  padding: 1.2rem;
+  text-decoration: none;
+  color: var(--ink);
+  transition: transform .2s, border-color .2s, box-shadow .2s;
+}
+.child-card:hover { transform: translateY(-5px); border-color: var(--gold); box-shadow: 0 16px 36px rgba(0, 0, 0, .45); color: var(--ink); }
+.child-top { display: flex; align-items: center; gap: .9rem; margin-bottom: .9rem; }
+.child-name { font-family: var(--font-title); font-size: 1.2rem; font-weight: 700; color: var(--snow); }
+.child-meta { color: var(--muted); font-size: .92rem; }
+.child-bottom { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.child-bottom progress { flex: 1; }
+
+/* скала на поведението: червено = лошо, зелено = добро, чертичка = граница */
+.mood { position: relative; }
+.mood-labels { display: flex; justify-content: space-between; font-size: .82rem; color: var(--muted); margin-bottom: .25rem; }
+.mood-track { position: relative; }
+.mood-track::after {                         /* чертичка на 50% = граница добро/лошо */
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: rgba(255, 255, 255, .7);
+}
+progress {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: .85rem;
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, .14);
+}
+progress::-webkit-progress-bar { background: rgba(255, 255, 255, .14); }
+progress::-webkit-progress-value { background: linear-gradient(90deg, var(--gold), var(--pine-light)); border-radius: 999px; transition: width .6s; }
+progress::-moz-progress-bar { background: linear-gradient(90deg, var(--gold), var(--pine-light)); border-radius: 999px; }
+progress.is-naughty::-webkit-progress-value { background: linear-gradient(90deg, #ff6b6b, var(--gold)); }
+progress.is-naughty::-moz-progress-bar { background: linear-gradient(90deg, #ff6b6b, var(--gold)); }
+
+/* страница на дете */
+.child-hero { display: flex; flex-wrap: wrap; align-items: center; gap: 1.4rem; padding: 1.6rem; margin-bottom: 1.4rem; }
+.child-hero-info { flex: 1 1 260px; }
+.child-hero-info h1 { margin-bottom: .2rem; }
+.behavior-points { margin: .6rem 0; }
+.behavior-points strong { font-size: 1.6rem; color: var(--gold); }
+.deeds { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
+.coal-note { margin: 0 0 1rem; padding: .8rem 1rem; border-radius: 12px; border: 1px dashed var(--red-light); color: #ffe0e0; background: rgba(255, 123, 123, .1); }
+
+.slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; margin-bottom: 1.2rem; }
+.slot { position: relative; padding: 1rem; min-height: 120px; }
+.slot-empty { display: grid; place-items: center; text-align: center; color: var(--muted); border-style: dashed; background: transparent; box-shadow: none; }
+.slot-filled { --accent: var(--gold); border-color: var(--accent); }
+.slot-filled[data-kind="Играчка"] { --accent: #ff7b7b; }
+.slot-filled[data-kind="Книга"] { --accent: #4be38a; }
+.slot-filled[data-kind="Сладкиш"] { --accent: #f5c542; }
+.slot-filled .gift-icon { font-size: 1.8rem; margin-bottom: .3rem; }
+.slot-filled .gift-icon::before { content: "🎁"; }
+.slot-filled[data-kind="Играчка"] .gift-icon::before { content: "🧸"; }
+.slot-filled[data-kind="Книга"] .gift-icon::before { content: "📖"; }
+.slot-filled[data-kind="Сладкиш"] .gift-icon::before { content: "🍬"; }
+.slot-no { position: absolute; top: .5rem; right: .8rem; font-family: var(--font-title); color: var(--accent); font-weight: 700; }
+
+
+/* ---------- 9. Писмо до Дядо Коледа ---------- */
+.parchment {
+  position: relative;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 2rem 2.2rem 1.8rem;
+  color: #3b2a14;
+  background:
+    radial-gradient(circle at 18% 8%, rgba(255, 255, 255, .5), transparent 38%),
+    repeating-linear-gradient(0deg, rgba(120, 80, 20, .07) 0 2px, transparent 2px 30px),
+    linear-gradient(135deg, #f8ebca, #ecd6a2);
+  border-radius: 8px 22px 8px 22px;
+  box-shadow: 0 22px 44px rgba(0, 0, 0, .55), inset 0 0 70px rgba(120, 80, 20, .28);
+  transform: rotate(-.5deg);
+}
+.parchment h1 { font-family: var(--font-hand); color: #7a1f1f; font-size: clamp(1.6rem, 4vw, 2.2rem); }
+.parchment .letter-intro { font-family: var(--font-hand); font-size: 1.15rem; color: #4a331a; }
+.parchment .flash { font-family: var(--font-body); }
+
+.letter { counter-reset: picked; }
+.wish-list { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: .55rem; }
+.wish { position: relative; display: block; cursor: pointer; }
+.wish input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.wish input:checked { counter-increment: picked; }
+.wish-body {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .65rem .9rem;
+  background: rgba(255, 255, 255, .45);
+  border: 1px dashed rgba(120, 80, 20, .45);
+  border-radius: 10px;
+  transition: background .15s, border-color .15s, transform .15s;
+}
+.wish-body::before {                         /* празна кутийка, която става печат */
+  content: "";
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  display: grid;
+  place-items: center;
+  border: 2px solid #7a1f1f;
+  border-radius: 50%;
+  color: #fff;
+  font-weight: 900;
+  line-height: 1;
+}
+.wish:hover .wish-body { background: rgba(255, 255, 255, .7); transform: translateX(3px); }
+.wish input:checked + .wish-body { background: rgba(31, 107, 69, .2); border: 1px solid var(--pine); }
+.wish input:checked + .wish-body::before { content: "✔"; background: var(--pine); border-color: var(--pine); }
+.wish input:focus-visible + .wish-body { outline: 3px solid #7a1f1f; outline-offset: 2px; }
+.wish input:disabled + .wish-body { opacity: .5; cursor: not-allowed; background: rgba(120, 80, 20, .12); }
+.wish input:disabled + .wish-body::before { border-color: #8a7a64; }
+.wish-name { font-weight: 700; }
+.wish-kind { color: #6b5638; font-size: .88rem; }
+.wish-note { color: #9b1c1c; font-size: .85rem; margin-left: auto; text-align: right; }
+.picked-counter { font-weight: 700; color: #7a1f1f; margin-bottom: 1rem; }
+.picked-counter::after { content: " " counter(picked); font-size: 1.3rem; }   /* брои отметките без JavaScript */
+.parchment .button-ghost { color: #7a1f1f; border-color: #7a1f1f; }
+.parchment .button-ghost:hover { background: rgba(122, 31, 31, .1); color: #7a1f1f; }
+
+
+/* ---------- 10. Отчет ---------- */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1.1rem; margin: 1.2rem 0 1.6rem; }
+.stat { padding: 1.2rem; text-align: center; border-top: 4px solid var(--gold); }
+.stat-value {
+  display: block;
+  font-family: var(--font-title);
+  font-size: 2.1rem;
+  font-weight: 700;
+  background: linear-gradient(90deg, var(--gold-soft), var(--gold));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.stat-label { color: var(--muted); }
+
+.report-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.1rem; align-items: start; margin-bottom: 1.6rem; }
+.report-box { padding: 1.2rem 1.3rem 1.3rem; }
+.report-nice { border-top: 4px solid var(--pine-light); }
+.report-naughty { border-top: 4px solid var(--red-light); }
 .delivery-list { list-style: none; padding: 0; margin: 0; }
-.delivery-list > li { margin-bottom: .75rem; font-weight: bold; }
-.delivery-list ul { list-style: none; padding-left: 1rem; margin: .2rem 0 0; font-weight: normal; }
+.delivery-list > li { margin-bottom: .8rem; font-weight: 700; }
+.delivery-list ul { list-style: none; padding-left: 1rem; margin: .2rem 0 0; font-weight: 400; color: var(--ink); }
 
-.bars { list-style: none; padding: 0; }
-.bars li { display: flex; align-items: center; gap: .75rem; margin-bottom: .5rem; }
-.bar-name { width: 7rem; font-weight: bold; }
-.bar-count { width: 7rem; color: #6b7280; }
-.bars progress { flex: 1; height: 1.2rem; appearance: none; -webkit-appearance: none; border: 0; border-radius: 999px; overflow: hidden; background: #e5e7eb; }
-.bars progress::-webkit-progress-bar { background: #e5e7eb; }
-.bars progress::-webkit-progress-value { background: var(--green); border-radius: 999px; }
-.bars progress::-moz-progress-bar { background: var(--green); border-radius: 999px; }
+.bars { list-style: none; padding: 0; margin: 0; }
+.bars li { display: flex; align-items: center; gap: .8rem; margin-bottom: .7rem; }
+.bar-name { width: 6.5rem; font-weight: 700; }
+.bar-count { width: 6.5rem; color: var(--muted); text-align: right; }
+.bars progress { flex: 1; height: 1.1rem; }
+
+
+/* ---------- 11. Страница 404 ---------- */
+.not-found { text-align: center; padding: 3rem 1.5rem; }
+.not-found-code {
+  display: block;
+  font-family: var(--font-title);
+  font-size: clamp(4rem, 14vw, 8rem);
+  line-height: 1;
+  background: linear-gradient(180deg, var(--snow), var(--gold));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: float 5s ease-in-out infinite;
+}
+
+
+/* ---------- 12. Адаптивност (телефон) ---------- */
+@media (max-width: 760px) {
+  .site-header { padding: .9rem 1rem; }
+  .brand-text { font-size: 1.05rem; }
+  .menu { gap: .15rem; }
+  .menu a { padding: .35rem .65rem; font-size: .92rem; }
+  .container { margin-top: 1.6rem; padding: 0 1rem; }
+  .hero { grid-template-columns: 1fr; padding: 1.4rem; text-align: center; }
+  .hero-art { order: -1; }
+  .tree { width: 160px; }
+  .countdown-tiles, .hero-actions { justify-content: center; }
+  .digit { width: 2.8rem; height: 3.7rem; font-size: 2.3rem; }
+  .child-hero { justify-content: center; text-align: center; }
+  .deeds { justify-content: center; }
+  .parchment { padding: 1.4rem 1.1rem; transform: none; }
+  .wish-body { flex-wrap: wrap; }
+  .wish-note { margin-left: 0; text-align: left; width: 100%; }
+  .bars li { flex-wrap: wrap; }
+  .bar-name, .bar-count { width: auto; }
+  .bars progress { flex-basis: 100%; order: 3; }
+  .form { padding: 1.2rem; }
+}
+
+
+/* ---------- 13. Намалено движение и печат ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+@media print {
+  html::before, html::after, body::before, body::after, .site-header::before, .site-header::after { display: none; }
+  html { background: #fff; }
+  body { color: #000; }
+}
