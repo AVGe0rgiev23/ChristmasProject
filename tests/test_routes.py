@@ -106,8 +106,10 @@ class NewGiftFormTests(RouteTestCase):
         self.assertEqual(self.saved().gifts[-1].name, "Влакче")
 
     def test_add_book_and_sweet(self):
-        self.post_text("/gifts/new", {"type": "Книга", "name": "Роман", "price": "10", "pages": "320"})
-        self.post_text("/gifts/new", {"type": "Сладкиш", "name": "Локум", "price": "3", "weight_g": "90"})
+        self.post_text("/gifts/new",
+                       {"type": "Книга", "name": "Роман", "price": "10", "pages": "320"})
+        self.post_text("/gifts/new",
+                       {"type": "Сладкиш", "name": "Локум", "price": "3", "weight_g": "90"})
         categories = [g.category() for g in self.saved().gifts][-2:]
         self.assertEqual(categories, ["Книга", "Сладкиш"])
 
@@ -127,7 +129,7 @@ class NewGiftFormTests(RouteTestCase):
                 text = self.post_text("/gifts/new", data)
                 self.assertIn("flash-error", text)
                 self.assertNotIn("flash-success", text)
-        self.assertEqual(len(self.saved().gifts), 9)                                  # както в demo данните
+        self.assertEqual(len(self.saved().gifts), 9)  # както в demo данните
 
     def test_error_form_keeps_what_the_user_typed(self):
         text = self.post_text("/gifts/new", {"type": "Книга", "name": "Роман", "price": "-1",
@@ -207,7 +209,7 @@ class LetterTests(RouteTestCase):
         self.assertEqual(text.count("checked"), 3)
 
     def test_unsuitable_toy_is_disabled(self):
-        text = self.get_text("/children/2/letter")                       # Иван е на 5, Дрон е за 10+
+        text = self.get_text("/children/2/letter")  # Иван е на 5, Дрон е за 10+
         self.assertIn("disabled", text)
         self.assertIn("не е подходящ за възраст 5 г.", text)
 
@@ -282,12 +284,46 @@ class ReportPageTests(RouteTestCase):
         self.assertIn('href="/report"', self.get_text("/"))
 
 
+class RouteAndBonusPageTests(RouteTestCase):
+
+    def test_route_page_groups_children_by_city(self):
+        text = self.get_text("/route")
+        for city in ("Бургас", "Варна", "Пловдив", "София"):
+            self.assertIn(city, text)
+        self.assertLess(text.index("Бургас"), text.index("Пловдив"))        # по азбучен ред
+        self.assertIn("2 деца", text)  # София и Пловдив имат по двама
+        self.assertIn("1 дете", text)
+
+    def test_route_page_without_children(self):
+        workshop.switch_storage(JsonStorage(os.path.join(self.folder.name, "empty.json")))
+        self.assertIn("няма и маршрут", self.get_text("/route"))
+
+    def test_menu_links_to_the_route(self):
+        self.assertIn('href="/route"', self.get_text("/"))
+
+    def test_report_shows_the_sleigh_load(self):
+        text = self.get_text("/report")
+        self.assertIn("6.08 кг", text)                                      # проверено на ръка
+        self.assertIn("Всички подаръци се побират", text)
+        self.assertIn('value="76"', text)                                   # 6.08 от 8 кг
+
+    def test_report_shows_every_elf_with_hours(self):
+        text = self.get_text("/report")
+        for name in ("Ели", "Бук", "Сладко", "Помощник"):
+            self.assertIn(name, text)
+        self.assertIn("Играчка · 12 ч.", text)                              # Ели: 4 играчки по 3 ч.
+        self.assertIn("Книга · 8 ч.", text)                                 # Бук: 3 ч. + 5 ч.
+
+    def test_catalog_shows_the_weight(self):
+        self.assertIn("0.45 кг", self.get_text("/gifts"))                   # Приказки за лека нощ
+
+
 class AllRoutesTests(RouteTestCase):
     """Всички маршрути от точка 7 на заданието отговарят."""
 
     def test_every_get_route_responds(self):
         for url in ("/", "/gifts", "/gifts?category=Книга", "/gifts/new", "/children",
-                    "/children/new", "/children/1", "/children/1/letter", "/report"):
+                    "/children/new", "/children/1", "/children/1/letter", "/report", "/route"):
             with self.subTest(url=url):
                 self.get_text(url)
 

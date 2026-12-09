@@ -62,6 +62,45 @@
       </div>
     </section>
 
+    <h2>Шейна</h2>
+    <div class="card report-box sleigh-box">
+      <p class="sleigh-line">🛷 Товар: <strong>{{ report.sleigh.load_kg }} кг</strong> от {{ report.sleigh.max_kg }} кг
+        · свободни {{ report.sleigh.free_kg }} кг · {{ report.sleigh.loaded_count }} подаръка</p>
+      <progress value="{{ report.sleigh.percent }}" max="100" aria-label="Запълване на шейната"></progress>
+      {% if report.sleigh.left_behind %}
+        <p class="flash flash-error sleigh-warning">Не се побират в шейната:</p>
+        <ul class="left-behind">
+          {% for gift in report.sleigh.left_behind %}
+            <li>{{ gift.name }} ({{ "%.2f"|format(gift.weight()) }} кг)</li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="empty">Всички подаръци се побират в шейната. 🎅</p>
+      {% endif %}
+    </div>
+
+    <h2>Елфите</h2>
+    <div class="elves">
+      {% for entry in report.elves %}
+        <article class="card elf-card">
+          <div class="elf-head">
+            <span class="avatar" aria-hidden="true">{{ entry.elf.name[0]|upper }}</span>
+            <div>
+              <div class="child-name">{{ entry.elf.name }}</div>
+              <div class="child-meta">{{ entry.elf.specialty or 'помощник – всякакви подаръци' }} · {{ entry.hours }} ч.</div>
+            </div>
+          </div>
+          <ul class="elf-gifts">
+            {% for gift in entry.gifts %}
+              <li>{{ gift.name }} <span class="child-meta">{{ gift.production_time() }} ч.</span></li>
+            {% else %}
+              <li class="empty">няма задачи</li>
+            {% endfor %}
+          </ul>
+        </article>
+      {% endfor %}
+    </div>
+
     <h2>Подаръци по вид</h2>
     <div class="card report-box"><ul class="bars">
       {% for bar in report.category_bars %}

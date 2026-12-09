@@ -14,6 +14,7 @@
     9. Писмо до Дядо Коледа
    10. Отчет
    11. Страница 404
+   11а. Маршрут, шейна и елфи
    12. Адаптивност (телефон)
    13. Намалено движение и печат
    ===================================================================== */
@@ -639,6 +640,51 @@ progress.is-naughty::-moz-progress-bar { background: linear-gradient(90deg, #ff6
   color: transparent;
   animation: float 5s ease-in-out infinite;
 }
+
+
+/* ---------- 11а. Маршрут, шейна и елфи ---------- */
+.route { list-style: none; margin: 0; padding: 0 0 0 1.6rem; position: relative; }
+.route::before {                             /* пунктирана линия на маршрута */
+  content: "";
+  position: absolute;
+  left: 1.6rem;
+  top: .8rem;
+  bottom: .8rem;
+  border-left: 3px dotted var(--gold);
+  opacity: .6;
+}
+.route-end { position: relative; padding: .6rem 0 .6rem 2.4rem; font-weight: 700; color: var(--gold-soft); }
+.route-stop { position: relative; padding: .5rem 0 .5rem 2.4rem; }
+.stop-no {
+  position: absolute;
+  left: -.2rem;
+  top: 1.3rem;
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--night);
+  font-weight: 800;
+  box-shadow: 0 0 0 4px rgba(245, 197, 66, .25);
+}
+.stop-card { padding: 1rem 1.3rem; }
+.stop-card h2 { margin-bottom: .4rem; }
+.stop-children { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; }
+
+.sleigh-line { margin-bottom: .6rem; }
+.sleigh-line strong { color: var(--gold); font-size: 1.2rem; }
+.sleigh-box .empty { margin: .8rem 0 0; }
+.sleigh-warning { margin: 1rem 0 .4rem; }
+.left-behind { margin: 0; padding-left: 1.2rem; }
+
+.elves { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.1rem; margin-bottom: 1.6rem; }
+.elf-card { padding: 1.1rem; }
+.elf-head { display: flex; align-items: center; gap: .8rem; margin-bottom: .6rem; }
+.elf-gifts { list-style: none; margin: 0; padding: 0; }
+.elf-gifts li { padding: .2rem 0; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+.elf-gifts li:last-child { border-bottom: 0; }
 
 
 /* ---------- 12. Адаптивност (телефон) ---------- */

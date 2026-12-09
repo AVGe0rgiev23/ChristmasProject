@@ -25,7 +25,7 @@
         <li class="gift-card" data-kind="{{ gift.category() }}">
           <span class="gift-icon" aria-hidden="true"></span>
           <div class="gift-name">{{ gift.name }}</div>
-          <div class="gift-meta">{{ gift.category() }} · {{ gift.production_time() }} ч. изработка</div>
+          <div class="gift-meta">{{ gift.category() }} · {{ gift.production_time() }} ч. изработка · {{ "%.2f"|format(gift.weight()) }} кг</div>
           <div class="gift-price">{{ "%.2f"|format(gift.price) }} лв.</div>
         </li>
       {% endfor %}
