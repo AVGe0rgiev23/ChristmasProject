@@ -50,6 +50,10 @@ class Gift(ABC):
     def production_time(self):
         """Колко часа е нужно на елфите да го изработят."""
 
+    @abstractmethod
+    def weight(self):
+        """Тегло на подаръка в килограми (за шейната)."""
+
     # ---------- Общо поведение за всички подаръци ----------
     def is_suitable_for(self, age):
         """Подходящ ли е подаръкът за дете на тази възраст (по подразбиране - да)."""
@@ -122,6 +126,9 @@ class Toy(Gift):
     def production_time(self):
         return 3
 
+    def weight(self):
+        return 1.0
+
     def is_suitable_for(self, age):
         # Полиморфизъм: само играчката знае за минималната възраст
         return age >= self.min_age
@@ -161,6 +168,9 @@ class Book(Gift):
     def production_time(self):
         return 1 + self.pages // 100
 
+    def weight(self):
+        return 0.2 + self.pages * 0.001        # корици + хартия
+
     def to_dict(self):
         data = super().to_dict()
         data["pages"] = self.pages
@@ -196,6 +206,9 @@ class Sweet(Gift):
     def production_time(self):
         return 0.5
 
+    def weight(self):
+        return self.weight_g / 1000            # грамове -> килограми
+
     def to_dict(self):
         data = super().to_dict()
         data["weight_g"] = self.weight_g
@@ -213,3 +226,6 @@ class Coal(Gift):
 
     def production_time(self):
         return 0.1
+
+    def weight(self):
+        return 0.5

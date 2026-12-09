@@ -2,15 +2,20 @@
 from datetime import date
 
 from models.child import Child
+from models.elf import Elf
 from models.gift import Coal
+from models.sleigh import Sleigh
 from models.storage import GIFT_TYPES
 
 
 class Workshop:
     """Управлява децата и подаръците. Контролерите викат само методите му."""
 
-    def __init__(self, storage):
+    SLEIGH_MAX_KG = 8.0                      # товароносимост на шейната по подразбиране
+
+    def __init__(self, storage, sleigh_max_kg=SLEIGH_MAX_KG):
         self.__storage = storage
+        self.__sleigh_max_kg = sleigh_max_kg
         self._children, self._gifts = storage.load()
 
     def switch_storage(self, storage):
@@ -117,6 +122,38 @@ class Workshop:
             christmas = date(today.year + 1, 12, 25)
         return (christmas - today).days
 
+    # ---------- Маршрут на шейната ----------
+    def children_by_city(self):
+        """Спирките на шейната: градовете по азбучен ред, във всеки - децата по име."""
+        cities = {}
+        for child in self._children:
+            cities.setdefault(child.city, []).append(child)
+        return [{"city": city, "children": sorted(cities[city], key=lambda child: child.name)}
+                for city in sorted(cities)]
+
+    # ---------- Шейна и елфи ----------
+    def pack_sleigh(self, gifts):
+        """Товари подаръците по ред. Връща (шейна, подаръците, които не са се побрали)."""
+        sleigh = Sleigh(self.__sleigh_max_kg)
+        left_behind = []
+        for gift in gifts:
+            try:
+                sleigh.load(gift)
+            except ValueError:
+                left_behind.append(gift)
+        return sleigh, left_behind
+
+    def assign_to_elves(self, gifts):
+        """Разпределя подаръците между елфите: специалистът за вида, а при повече -
+        най-малко натоварения. Подарък без специалист отива при помощника."""
+        elves = [Elf("Ели", "Играчка"), Elf("Бук", "Книга"),
+                 Elf("Сладко", "Сладкиш"), Elf("Помощник")]
+        for gift in gifts:
+            specialists = [elf for elf in elves if elf.specialty == gift.category()]
+            candidates = specialists or [elf for elf in elves if elf.specialty is None]
+            min(candidates, key=lambda elf: elf.hours).assign(gift)
+        return elves
+
     # ---------- Отчет ----------
     def report(self):
         deliveries = [{"child": child, "gifts": self.gifts_for(child)}
@@ -127,6 +164,9 @@ class Workshop:
         for gift in all_gifts:                    # полиморфизъм: всеки клас връща своя вид
             name = gift.category()
             by_category[name] = by_category.get(name, 0) + 1
+
+        sleigh, left_behind = self.pack_sleigh(all_gifts)
+        elves = self.assign_to_elves(all_gifts)
 
         total = len(all_gifts)
         category_bars = [
@@ -143,6 +183,15 @@ class Workshop:
             "gift_count": total,
             "by_category": by_category,
             "category_bars": category_bars,
+            "sleigh": {
+                "max_kg": sleigh.max_kg,
+                "load_kg": round(sleigh.load_kg, 2),
+                "free_kg": round(sleigh.free_kg, 2),
+                "percent": sleigh.percent_full,
+                "loaded_count": len(sleigh.gifts),
+                "left_behind": left_behind,
+            },
+            "elves": [{"elf": elf, "gifts": elf.assigned, "hours": elf.hours} for elf in elves],
         }
 
     # ---------- Вътрешни помощни методи ----------
