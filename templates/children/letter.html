@@ -1,35 +1,42 @@
 {% extends "base.html" %}
 {% block title %}Писмо – {{ child.name }}{% endblock %}
 {% block content %}
-  <h1>Писмо до Дядо Коледа от {{ child.name }}</h1>
-  <p>Избери до <strong>{{ child.MAX_WISHES }}</strong> подаръка от каталога.
-     Подаръците, които не са подходящи за {{ child.age }} г., не могат да се изберат.</p>
-  {% if not child.is_nice %}
-    <p class="flash flash-error">Внимание: {{ child.name }} е лошо дете и ще получи въглен вместо подаръци.</p>
-  {% endif %}
+  <section class="parchment">
+    <h1>Скъпи Дядо Коледо,</h1>
+    <p class="letter-intro">аз съм {{ child.name }} от {{ child.city }} и съм на {{ child.age }} г. Бих искал(а) да получа до
+      <strong>{{ child.MAX_WISHES }}</strong> подаръка от списъка. Тези, които не са за моята възраст, са затъмнени.</p>
 
-  {% set wish_ids = child.wishes|map(attribute='id')|list %}
-  <form method="post" class="letter">
-    <ul class="wish-list">
-      {% for gift in gifts %}
-        {% set suitable = gift.is_suitable_for(child.age) %}
-        <li class="{{ '' if suitable else 'unsuitable' }}">
-          <label>
-            <input type="checkbox" name="gifts" value="{{ gift.id }}"
-                   {{ 'checked' if gift.id in wish_ids }} {{ '' if suitable else 'disabled' }}>
-            <span class="wish-name">{{ gift.name }}</span>
-            <span class="wish-kind">{{ gift.category() }}</span>
-            {% if not suitable %}
-              <span class="wish-note">не е подходящ за възраст {{ child.age }} г.</span>
-            {% endif %}
-          </label>
-        </li>
-      {% else %}
-        <li class="empty">Каталогът е празен.</li>
-      {% endfor %}
-    </ul>
+    {% if not child.is_nice %}
+      <p class="flash flash-error">Внимание: {{ child.name }} е лошо дете и ще получи въглен вместо подаръци.</p>
+    {% endif %}
 
-    <button class="button" type="submit">✉️ Изпрати писмото</button>
-    <a class="button button-ghost" href="{{ url_for('children.detail', child_id=child.id) }}">Отказ</a>
-  </form>
+    {% set wish_ids = child.wishes|map(attribute='id')|list %}
+    <form method="post" class="letter">
+      <ul class="wish-list">
+        {% for gift in gifts %}
+          {% set suitable = gift.is_suitable_for(child.age) %}
+          <li>
+            <label class="wish">
+              <input type="checkbox" name="gifts" value="{{ gift.id }}"
+                     {{ 'checked' if gift.id in wish_ids }} {{ '' if suitable else 'disabled' }}>
+              <span class="wish-body">
+                <span class="wish-name">{{ gift.name }}</span>
+                <span class="wish-kind">{{ gift.category() }}</span>
+                {% if not suitable %}
+                  <span class="wish-note">не е подходящ за възраст {{ child.age }} г.</span>
+                {% endif %}
+              </span>
+            </label>
+          </li>
+        {% else %}
+          <li class="empty">Каталогът е празен.</li>
+        {% endfor %}
+      </ul>
+
+      <p class="picked-counter">Избрани подаръци (най-много {{ child.MAX_WISHES }}):</p>
+
+      <button class="button" type="submit">✉️ Изпрати писмото</button>
+      <a class="button button-ghost" href="{{ url_for('children.detail', child_id=child.id) }}">Отказ</a>
+    </form>
+  </section>
 {% endblock %}
