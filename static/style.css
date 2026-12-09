@@ -103,3 +103,26 @@ button.button { border: 0; cursor: pointer; font-size: 1rem; }
 .wish-note { color: var(--red); margin-left: .5rem; font-size: .9rem; }
 .wish-list li.unsuitable { opacity: .55; }
 .wish-list li.unsuitable label { cursor: not-allowed; }
+
+/* ---------- Отчет ---------- */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 1rem 0 1.5rem; }
+.stat { background: white; border: 1px solid #e5e7eb; border-top: 4px solid var(--gold); border-radius: 10px; padding: 1rem; text-align: center; }
+.stat-value { display: block; font-size: 1.8rem; font-weight: bold; color: var(--red); }
+.stat-label { color: #6b7280; }
+
+.report-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; }
+.report-box { background: white; border: 1px solid #e5e7eb; border-radius: 10px; padding: 0 1rem 1rem; }
+.report-nice { border-top: 4px solid var(--green); }
+.report-naughty { border-top: 4px solid var(--red); }
+.delivery-list { list-style: none; padding: 0; margin: 0; }
+.delivery-list > li { margin-bottom: .75rem; font-weight: bold; }
+.delivery-list ul { list-style: none; padding-left: 1rem; margin: .2rem 0 0; font-weight: normal; }
+
+.bars { list-style: none; padding: 0; }
+.bars li { display: flex; align-items: center; gap: .75rem; margin-bottom: .5rem; }
+.bar-name { width: 7rem; font-weight: bold; }
+.bar-count { width: 7rem; color: #6b7280; }
+.bars progress { flex: 1; height: 1.2rem; appearance: none; -webkit-appearance: none; border: 0; border-radius: 999px; overflow: hidden; background: #e5e7eb; }
+.bars progress::-webkit-progress-bar { background: #e5e7eb; }
+.bars progress::-webkit-progress-value { background: var(--green); border-radius: 999px; }
+.bars progress::-moz-progress-bar { background: var(--green); border-radius: 999px; }
