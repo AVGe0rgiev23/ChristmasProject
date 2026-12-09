@@ -30,6 +30,10 @@ class GiftTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             Book(1, "   ", 10, 100)
 
+    def test_missing_name_raises_instead_of_becoming_none_text(self):
+        with self.assertRaises(ValueError):
+            Toy(1, None, 10, 3)
+
     def test_setter_validates_later_changes_too(self):
         toy = Toy(1, "Мече", 20, 3)
         with self.assertRaises(ValueError):
@@ -92,6 +96,12 @@ class ChildTests(unittest.TestCase):
             Child(9, "  ", 5, "Русе")
         with self.assertRaises(ValueError):
             Child(9, "Иван", 5, "")
+
+    def test_missing_name_or_city_raises(self):
+        with self.assertRaises(ValueError):
+            Child(9, None, 5, "Русе")
+        with self.assertRaises(ValueError):
+            Child(9, "Иван", 5, None)
 
     def test_behavior_is_read_only(self):
         with self.assertRaises(AttributeError):

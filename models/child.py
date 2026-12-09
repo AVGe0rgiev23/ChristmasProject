@@ -21,7 +21,7 @@ class Child:
 
     @name.setter
     def name(self, value):
-        value = str(value).strip()
+        value = "" if value is None else str(value).strip()
         if not value:
             raise ValueError("Името не може да е празно.")
         self._name = value
@@ -33,7 +33,7 @@ class Child:
 
     @city.setter
     def city(self, value):
-        value = str(value).strip()
+        value = "" if value is None else str(value).strip()
         if not value:
             raise ValueError("Градът не може да е празен.")
         self._city = value

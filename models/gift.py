@@ -21,7 +21,7 @@ class Gift(ABC):
 
     @name.setter
     def name(self, value):
-        value = str(value).strip()
+        value = "" if value is None else str(value).strip()
         if not value:
             raise ValueError("Името на подаръка не може да е празно.")
         self._name = value
