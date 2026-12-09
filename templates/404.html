@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Не е намерено{% endblock %}
+{% block content %}
+  <section class="hero">
+    <h1>Ох! Тази страница се е изгубила в снега ❄️</h1>
+    <p>Такава страница или такова дете не съществува.</p>
+    <p><a class="button" href="{{ url_for('main.index') }}">Към началото</a></p>
+  </section>
+{% endblock %}

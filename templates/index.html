@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+  <section class="hero">
+    <h1>Добре дошли в работилницата на Дядо Коледа!</h1>
+    <p>Елфите са в готовност: пишем писма, броим добрите дела и опаковаме подаръците.</p>
+
+    <div class="countdown">
+      {% if days == 0 %}
+        <strong>Днес е Коледа! 🎅</strong>
+      {% elif days == 1 %}
+        До Коледа остава <strong>1</strong> ден
+      {% else %}
+        До Коледа остават <strong>{{ days }}</strong> дни
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}
