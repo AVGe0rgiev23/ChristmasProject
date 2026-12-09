@@ -1,7 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Отчет на работилницата{% endblock %}
 {% block content %}
-  <h1>Отчет на работилницата</h1>
+  <div class="page-head">
+    <h1>Отчет на работилницата</h1>
+    <p>Какво чака елфите преди Коледа.</p>
+  </div>
 
   {% if report.deliveries %}
     <section class="stats">
@@ -60,7 +63,7 @@
     </section>
 
     <h2>Подаръци по вид</h2>
-    <ul class="bars">
+    <div class="card report-box"><ul class="bars">
       {% for bar in report.category_bars %}
         <li>
           <span class="bar-name">{{ bar.name }}</span>
@@ -68,7 +71,7 @@
           <span class="bar-count">{{ bar.count }} ({{ bar.percent }}%)</span>
         </li>
       {% endfor %}
-    </ul>
+    </ul></div>
   {% else %}
     <p class="empty">Все още няма деца. <a href="{{ url_for('children.new_child') }}">Добави първото дете</a>, за да видиш отчета.</p>
   {% endif %}
