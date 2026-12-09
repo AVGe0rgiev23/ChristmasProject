@@ -13,6 +13,8 @@ Rule: **every stage ends with something that runs.** Models first, console-verif
 
 ## Stage 0 — Clean start (15 min)
 - [ ] Create the structure from `build_plan.md` §2 (empty packages, `.gitignore`, `requirements.txt` with `flask`)
+- [ ] Add `__init__.py` **only** in `models/`, `controllers/`, `tests/` (packages); `templates/`, `static/`, `data/`, `docs/` stay plain directories
+- [ ] Mark `templates/` as "Template Folder" and `static/` as "Resource Root" in PyCharm (optional, nicer autocomplete)
 - [ ] Remove old leftovers (no `.db`, no `config/ repositories/ services/ utils/`)
 - [ ] Create venv, `pip install flask`, check `python --version` ≥ 3.10
 

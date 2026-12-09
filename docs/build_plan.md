@@ -54,6 +54,25 @@ PythonProject/                     # = santa_workshop/ from the assignment
 └── docs/                          # + ideas.md, build_plan.md, implementation_plan.md, defense.md
 ```
 
+### Python package or plain directory?
+
+A folder is a **Python package** only if it contains `__init__.py` (PyCharm shows it with a dotted-folder icon).
+Folders with code we `import` must be packages; folders with files only served or read must stay plain directories.
+
+| Folder | Type | Why |
+|---|---|---|
+| `models/` | **Python package** (`__init__.py`) | imported as `from models import workshop`; `__init__.py` creates the single `workshop` object |
+| `controllers/` | **Python package** (`__init__.py`) | imported as `from controllers.child_controller import children_bp` |
+| `tests/` | **Python package** (`__init__.py`) | lets `python -m unittest discover -s tests -t .` import `models` and `app` reliably |
+| `templates/` | plain directory | Jinja2 files only; Flask finds it by name, never imported |
+| `static/` (and `static/img/`) | plain directory | CSS and SVG served to the browser |
+| `data/` | plain directory | `workshop.json` only, read by `JsonStorage` |
+| `docs/` | plain directory | Markdown notes |
+| project root | plain directory | contains `app.py`, run with `python app.py` from here so imports resolve |
+
+Rule of thumb: **if Python `import`s it, it's a package; if it's only opened as a file, it's a normal directory.**
+Never put `__init__.py` in `templates/`, `static/`, `data/` or `docs/`.
+
 Removed from the old screenshot: `config/`, `repositories/`, `services/`, `utils/`, `story_assistant.db`, `run_test.log`.
 
 ## 3. Model design (OOP map)
