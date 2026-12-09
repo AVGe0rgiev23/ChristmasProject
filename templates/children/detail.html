@@ -11,6 +11,11 @@
     {% endif %}
   </p>
 
+  <form method="post" action="{{ url_for('children.deed', child_id=child.id) }}" class="deeds">
+    <button class="button button-good" type="submit" name="type" value="good">👍 Добро дело (+1)</button>
+    <button class="button button-bad" type="submit" name="type" value="bad">👎 Лошо дело (−1)</button>
+  </form>
+
   <h2>Писмо до Дядо Коледа</h2>
   <ul>
     {% for gift in child.wishes %}
@@ -20,5 +25,6 @@
     {% endfor %}
   </ul>
 
+  <p><a class="button" href="{{ url_for('children.letter', child_id=child.id) }}">✉️ Напиши писмо</a></p>
   <p><a href="{{ url_for('children.list_children') }}">← Всички деца</a></p>
 {% endblock %}

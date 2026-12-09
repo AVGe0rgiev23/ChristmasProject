@@ -2,6 +2,7 @@
 {% block title %}Деца{% endblock %}
 {% block content %}
   <h1>Деца</h1>
+  <p><a class="button" href="{{ url_for('children.new_child') }}">+ Ново дете</a></p>
 
   {% if children %}
     <table>
