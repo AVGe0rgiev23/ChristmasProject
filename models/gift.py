@@ -5,6 +5,10 @@ from abc import ABC, abstractmethod
 class Gift(ABC):
     """Абстрактен подарък. Не може да се създаде обект директно от него."""
 
+    # Допълнителните полета на вида: {име на атрибута: етикет във формата}.
+    # Така формата за нов подарък се строи без да знае кои видове съществуват.
+    EXTRA_FIELDS = {}
+
     def __init__(self, gift_id, name, price):
         self.id = gift_id
         self.name = name      # минава през setter-а на name
@@ -63,6 +67,13 @@ class Gift(ABC):
             "price": self.price,
         }
 
+    @classmethod
+    def from_dict(cls, data):
+        """Обратното на to_dict(): създава подарък от речник (при зареждане от JSON)."""
+        fields = {key: value for key, value in data.items() if key != "type"}
+        fields["gift_id"] = fields.pop("id")
+        return cls(**fields)
+
     # ---------- Предефинирани специални методи ----------
     def __str__(self):
         return self.describe()
@@ -85,9 +96,25 @@ class Gift(ABC):
 class Toy(Gift):
     """Играчка - има минимална възраст."""
 
+    EXTRA_FIELDS = {"min_age": "Минимална възраст (години)"}
+
     def __init__(self, gift_id, name, price, min_age):
         super().__init__(gift_id, name, price)
         self.min_age = min_age
+
+    @property
+    def min_age(self):
+        return self._min_age
+
+    @min_age.setter
+    def min_age(self, value):
+        try:
+            value = int(value)
+        except (TypeError, ValueError):
+            raise ValueError("Минималната възраст трябва да е цяло число.")
+        if not 0 <= value <= 14:
+            raise ValueError("Минималната възраст трябва да е между 0 и 14 години.")
+        self._min_age = value
 
     def category(self):
         return "Играчка"
@@ -108,9 +135,25 @@ class Toy(Gift):
 class Book(Gift):
     """Книга - времето за изработка зависи от броя страници."""
 
+    EXTRA_FIELDS = {"pages": "Брой страници"}
+
     def __init__(self, gift_id, name, price, pages):
         super().__init__(gift_id, name, price)
         self.pages = pages
+
+    @property
+    def pages(self):
+        return self._pages
+
+    @pages.setter
+    def pages(self, value):
+        try:
+            value = int(value)
+        except (TypeError, ValueError):
+            raise ValueError("Страниците трябва да са цяло число.")
+        if value < 1:
+            raise ValueError("Книгата трябва да има поне 1 страница.")
+        self._pages = value
 
     def category(self):
         return "Книга"
@@ -127,9 +170,25 @@ class Book(Gift):
 class Sweet(Gift):
     """Сладкиш - тегло в грамове."""
 
+    EXTRA_FIELDS = {"weight_g": "Тегло (грамове)"}
+
     def __init__(self, gift_id, name, price, weight_g):
         super().__init__(gift_id, name, price)
         self.weight_g = weight_g
+
+    @property
+    def weight_g(self):
+        return self._weight_g
+
+    @weight_g.setter
+    def weight_g(self, value):
+        try:
+            value = float(value)
+        except (TypeError, ValueError):
+            raise ValueError("Теглото трябва да е число.")
+        if value <= 0:
+            raise ValueError("Теглото трябва да е по-голямо от 0.")
+        self._weight_g = value
 
     def category(self):
         return "Сладкиш"
