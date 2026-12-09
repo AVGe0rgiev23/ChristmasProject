@@ -13,6 +13,11 @@ class Workshop:
         self.__storage = storage
         self._children, self._gifts = storage.load()
 
+    def switch_storage(self, storage):
+        """Сменя хранилището и зарежда данните от него (използва се най-вече в тестовете)."""
+        self.__storage = storage
+        self._children, self._gifts = storage.load()
+
     # ---------- Достъп (копия, за да не се променят списъците отвън) ----------
     @property
     def children(self):
