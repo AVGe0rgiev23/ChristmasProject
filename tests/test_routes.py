@@ -244,5 +244,62 @@ class LetterTests(RouteTestCase):
         self.post_text("/children/999/letter", {"gifts": ["1"]}, status=404)
 
 
+class ReportPageTests(RouteTestCase):
+
+    def test_report_shows_totals_from_the_demo_data(self):
+        text = self.get_text("/report")
+        self.assertIn("21.1 ч.", text)            # общо време (проверено на ръка)
+        self.assertIn("273.00 лв.", text)         # обща стойност
+        self.assertIn("Добри деца (5)", text)
+        self.assertIn("Лоши деца (1)", text)
+
+    def test_naughty_child_gets_coal_and_nice_children_get_their_wishes(self):
+        text = self.get_text("/report")
+        self.assertIn("🪨 Въглен", text)
+        self.assertIn("Конструктор", text)        # желание на Мария
+        self.assertIn("не е написало писмо", text)  # Теодора няма писмо
+
+    def test_report_shows_gifts_per_category(self):
+        text = self.get_text("/report")
+        for name in ("Играчка", "Книга", "Сладкиш", "Въглен"):
+            self.assertIn(name, text)
+        self.assertIn('value="44"', text)         # 4 от 9 подаръка са играчки
+
+    def test_report_is_updated_after_a_bad_deed(self):
+        self.post_text("/children/5/deed", {"type": "bad"})     # Никола става лош: мече -> въглен
+        text = self.get_text("/report")
+        self.assertIn("Лоши деца (2)", text)
+        self.assertIn("18.2 ч.", text)            # 21.1 - 3 + 0.1
+        self.assertIn("248.10 лв.", text)         # 273.00 - 24.90
+
+    def test_empty_workshop_shows_a_friendly_message(self):
+        empty_path = os.path.join(self.folder.name, "empty.json")
+        workshop.switch_storage(JsonStorage(empty_path))
+        text = self.get_text("/report")
+        self.assertIn("Все още няма деца", text)
+
+    def test_menu_links_to_the_report(self):
+        self.assertIn('href="/report"', self.get_text("/"))
+
+
+class AllRoutesTests(RouteTestCase):
+    """Всички маршрути от точка 7 на заданието отговарят."""
+
+    def test_every_get_route_responds(self):
+        for url in ("/", "/gifts", "/gifts?category=Книга", "/gifts/new", "/children",
+                    "/children/new", "/children/1", "/children/1/letter", "/report"):
+            with self.subTest(url=url):
+                self.get_text(url)
+
+    def test_every_post_route_responds(self):
+        posts = [("/gifts/new", {"type": "Книга", "name": "Х", "price": "1", "pages": "10"}),
+                 ("/children/new", {"name": "Х", "age": "5", "city": "Русе"}),
+                 ("/children/1/deed", {"type": "good"}),
+                 ("/children/1/letter", {"gifts": ["1"]})]
+        for url, data in posts:
+            with self.subTest(url=url):
+                self.post_text(url, data)
+
+
 if __name__ == "__main__":
     unittest.main()
