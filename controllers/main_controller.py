@@ -9,3 +9,8 @@ main_bp = Blueprint("main", __name__)
 @main_bp.route("/")
 def index():
     return render_template("index.html", days=workshop.days_to_christmas())
+
+
+@main_bp.route("/report")
+def report():
+    return render_template("report.html", report=workshop.report())
