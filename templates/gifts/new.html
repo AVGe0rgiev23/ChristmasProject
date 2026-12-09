@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Нов подарък{% endblock %}
+{% block content %}
+  <h1>Нов подарък</h1>
+
+  <form method="post" class="form" novalidate>
+    <div class="field">
+      <label for="name">Име</label>
+      <input type="text" id="name" name="name" value="{{ values.get('name', '') }}">
+    </div>
+
+    <div class="field">
+      <label for="price">Цена (лв.)</label>
+      <input type="number" id="price" name="price" step="any" value="{{ values.get('price', '') }}">
+    </div>
+
+    {# Превключване на вида само с CSS: радио бутоните и полетата са съседи #}
+    <fieldset class="kind-switch">
+      <legend>Вид подарък</legend>
+      {% for kind, fields in gift_types.items() %}
+        <input type="radio" name="type" id="kind-{{ loop.index }}" value="{{ kind }}"
+               {% if values.get('type') == kind or (not values.get('type') and loop.first) %}checked{% endif %}>
+        <label for="kind-{{ loop.index }}" class="pill">{{ kind }}</label>
+      {% endfor %}
+
+      {% for kind, fields in gift_types.items() %}
+        <div class="kind-fields kind-fields-{{ loop.index }}">
+          {% for field, label in fields.items() %}
+            <div class="field">
+              <label for="{{ field }}">{{ label }}</label>
+              <input type="number" id="{{ field }}" name="{{ field }}" step="any"
+                     value="{{ values.get(field, '') }}">
+            </div>
+          {% endfor %}
+        </div>
+      {% endfor %}
+    </fieldset>
+
+    <button class="button" type="submit">Добави подарък</button>
+    <a class="button button-ghost" href="{{ url_for('gifts.list_gifts') }}">Отказ</a>
+  </form>
+{% endblock %}
