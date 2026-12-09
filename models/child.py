@@ -78,6 +78,17 @@ class Child:
             raise ValueError(f"{gift.name} не е подходящ за възраст {self.age} г.")
         self.__wishes.append(gift)
 
+    def set_wishes(self, gifts):
+        """Заменя всички желания наведнъж. При грешка старите желания остават."""
+        old_wishes = self.__wishes
+        self.__wishes = []
+        try:
+            for gift in gifts:
+                self.add_wish(gift)
+        except ValueError:
+            self.__wishes = old_wishes
+            raise
+
     @property
     def wishes(self):
         return list(self.__wishes)                     # копие, не оригиналът
@@ -92,3 +103,18 @@ class Child:
             "behavior": self.behavior,
             "wishes": [gift.id for gift in self.__wishes],
         }
+
+    @classmethod
+    def from_dict(cls, data, gifts_by_id):
+        """Създава дете от речник. Желанията се свързват отново с обектите от каталога."""
+        child = cls(data["id"], data["name"], data["age"], data["city"],
+                    data.get("behavior", 0))
+        for gift_id in data.get("wishes", []):
+            gift = gifts_by_id.get(gift_id)
+            if gift is None:
+                continue                  # подаръкът вече не е в каталога - пропускаме го
+            try:
+                child.add_wish(gift)
+            except ValueError:
+                continue                  # неподходящо или повече от 3 - пропускаме
+        return child
