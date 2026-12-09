@@ -4,29 +4,33 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Работилницата на Дядо Коледа{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
   <header class="site-header">
-    <p class="site-title">🎄 Работилницата на Дядо Коледа</p>
-    <nav class="menu">
-      <a href="{{ url_for('main.index') }}">Начало</a>
-      <a href="{{ url_for('gifts.list_gifts') }}">Подаръци</a>
-      <a href="{{ url_for('children.list_children') }}">Деца</a>
-      <a href="{{ url_for('main.report') }}">Отчет</a>
+    <a class="brand" href="{{ url_for('main.index') }}">
+      <span class="brand-icon" aria-hidden="true">🎄</span>
+      <span class="brand-text">Работилницата на <strong>Дядо Коледа</strong></span>
+    </a>
+    <nav class="menu" aria-label="Главно меню">
+      <a href="{{ url_for('main.index') }}" class="{{ 'active' if request.endpoint == 'main.index' }}">Начало</a>
+      <a href="{{ url_for('gifts.list_gifts') }}" class="{{ 'active' if request.blueprint == 'gifts' }}">Подаръци</a>
+      <a href="{{ url_for('children.list_children') }}" class="{{ 'active' if request.blueprint == 'children' }}">Деца</a>
+      <a href="{{ url_for('main.report') }}" class="{{ 'active' if request.endpoint == 'main.report' }}">Отчет</a>
     </nav>
   </header>
 
   <main class="container">
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% for category, message in messages %}
-        <div class="flash flash-{{ category }}">{{ message }}</div>
+        <div class="flash flash-{{ category }}" role="alert">{{ message }}</div>
       {% endfor %}
     {% endwith %}
 
     {% block content %}{% endblock %}
   </main>
 
-  <footer class="site-footer">Весела Коледа! 🎁</footer>
+  <footer class="site-footer">Весела Коледа! 🎁 Направено с ❤ в работилницата на елфите</footer>
 </body>
 </html>
