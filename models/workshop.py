@@ -75,6 +75,7 @@ class Workshop:
         else:
             raise ValueError("Непознат вид дело.")
         self.__save()
+        return child
 
     def write_letter(self, child_id, gift_ids):
         """Заменя желанията на детето с избраните подаръци (до 3, подходящи за възрастта)."""
