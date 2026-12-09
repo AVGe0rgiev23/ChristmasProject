@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Маршрут на шейната{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <h1>Маршрут на шейната</h1>
+    <p>Децата са групирани по град – всяка спирка е град, в който шейната трябва да кацне.</p>
+  </div>
+
+  {% if stops %}
+    <ol class="route">
+      <li class="route-end">🛷 Тръгване от Северния полюс</li>
+      {% for stop in stops %}
+        <li class="route-stop">
+          <span class="stop-no">{{ loop.index }}</span>
+          <div class="card stop-card">
+            <h2>{{ stop.city }} <span class="child-meta">· {{ stop.children|length }} {{ 'дете' if stop.children|length == 1 else 'деца' }}</span></h2>
+            <ul class="stop-children">
+              {% for child in stop.children %}
+                <li>
+                  <a href="{{ url_for('children.detail', child_id=child.id) }}">{{ child.name }}</a>
+                  <span class="badge {{ 'badge-nice' if child.is_nice else 'badge-naughty' }}">{{ 'подаръци' if child.is_nice else 'въглен' }}</span>
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+        </li>
+      {% endfor %}
+      <li class="route-end">🏠 Обратно в работилницата</li>
+    </ol>
+  {% else %}
+    <p class="empty">Все още няма деца, затова няма и маршрут. <a href="{{ url_for('children.new_child') }}">Добави дете</a>.</p>
+  {% endif %}
+{% endblock %}

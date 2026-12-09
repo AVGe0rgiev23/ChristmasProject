@@ -14,3 +14,8 @@ def index():
 @main_bp.route("/report")
 def report():
     return render_template("report.html", report=workshop.report())
+
+
+@main_bp.route("/route")
+def route():
+    return render_template("route.html", stops=workshop.children_by_city())

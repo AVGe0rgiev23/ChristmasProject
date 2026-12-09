@@ -17,6 +17,7 @@
       <a href="{{ url_for('main.index') }}" class="{{ 'active' if request.endpoint == 'main.index' }}">Начало</a>
       <a href="{{ url_for('gifts.list_gifts') }}" class="{{ 'active' if request.blueprint == 'gifts' }}">Подаръци</a>
       <a href="{{ url_for('children.list_children') }}" class="{{ 'active' if request.blueprint == 'children' }}">Деца</a>
+      <a href="{{ url_for('main.route') }}" class="{{ 'active' if request.endpoint == 'main.route' }}">Маршрут</a>
       <a href="{{ url_for('main.report') }}" class="{{ 'active' if request.endpoint == 'main.report' }}">Отчет</a>
     </nav>
   </header>
