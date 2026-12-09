@@ -7,6 +7,7 @@ import unittest
 from app import create_app
 from models import DATA_PATH, workshop
 from models.storage import JsonStorage
+from models.workshop import Workshop
 
 
 class RouteTestCase(unittest.TestCase):
@@ -27,6 +28,16 @@ class RouteTestCase(unittest.TestCase):
         response = self.client.get(url, follow_redirects=True)
         self.assertEqual(response.status_code, status, url)
         return response.get_data(as_text=True)
+
+    def post_text(self, url, data=None, status=200):
+        """POST и проследяване на пренасочването - връща крайната страница."""
+        response = self.client.post(url, data=data or {}, follow_redirects=True)
+        self.assertEqual(response.status_code, status, url)
+        return response.get_data(as_text=True)
+
+    def saved(self):
+        """Какво е записано във файла - нов Workshop над същото копие (като рестарт)."""
+        return Workshop(JsonStorage(self.copy_path))
 
 
 class PageTests(RouteTestCase):
@@ -76,6 +87,161 @@ class PageTests(RouteTestCase):
 
     def test_unknown_url_is_404(self):
         self.get_text("/nqma-takava-stranica", status=404)
+
+
+class NewGiftFormTests(RouteTestCase):
+
+    def test_form_offers_every_kind_with_its_own_fields(self):
+        text = self.get_text("/gifts/new")
+        for kind in ("Играчка", "Книга", "Сладкиш"):
+            self.assertIn(kind, text)
+        for label in ("Минимална възраст", "Брой страници", "Тегло"):
+            self.assertIn(label, text)
+
+    def test_add_toy_saves_and_redirects_with_success_message(self):
+        text = self.post_text("/gifts/new", {"type": "Играчка", "name": "Влакче", "price": "12.5",
+                                             "min_age": "4"})
+        self.assertIn("flash-success", text)
+        self.assertIn("Влакче", text)                      # вече е в каталога
+        self.assertEqual(self.saved().gifts[-1].name, "Влакче")
+
+    def test_add_book_and_sweet(self):
+        self.post_text("/gifts/new", {"type": "Книга", "name": "Роман", "price": "10", "pages": "320"})
+        self.post_text("/gifts/new", {"type": "Сладкиш", "name": "Локум", "price": "3", "weight_g": "90"})
+        categories = [g.category() for g in self.saved().gifts][-2:]
+        self.assertEqual(categories, ["Книга", "Сладкиш"])
+
+    def test_invalid_data_shows_error_keeps_values_and_saves_nothing(self):
+        cases = [
+            {"type": "Играчка", "name": "Влакче", "price": "-5", "min_age": "4"},     # цена < 0
+            {"type": "Играчка", "name": "Влакче", "price": "abc", "min_age": "4"},    # не е число
+            {"type": "Играчка", "name": "", "price": "5", "min_age": "4"},            # празно име
+            {"type": "Играчка", "name": "Влакче", "price": "5", "min_age": "40"},     # възраст
+            {"type": "Играчка", "name": "Влакче", "price": "5"},                      # липсва поле
+            {"type": "Книга", "name": "Роман", "price": "5", "pages": "0"},           # 0 страници
+            {"type": "Ракета", "name": "Х", "price": "5"},                            # непознат вид
+            {"name": "Х", "price": "5"},                                              # без вид
+        ]
+        for data in cases:
+            with self.subTest(data=data):
+                text = self.post_text("/gifts/new", data)
+                self.assertIn("flash-error", text)
+                self.assertNotIn("flash-success", text)
+        self.assertEqual(len(self.saved().gifts), 9)                                  # както в demo данните
+
+    def test_error_form_keeps_what_the_user_typed(self):
+        text = self.post_text("/gifts/new", {"type": "Книга", "name": "Роман", "price": "-1",
+                                             "pages": "320"})
+        self.assertIn('value="Роман"', text)
+        self.assertIn('value="320"', text)
+
+
+class NewChildFormTests(RouteTestCase):
+
+    def test_form_renders(self):
+        self.assertIn("Възраст", self.get_text("/children/new"))
+
+    def test_add_child_saves_and_shows_in_list(self):
+        text = self.post_text("/children/new", {"name": "Дани", "age": "6", "city": "Русе"})
+        self.assertIn("flash-success", text)
+        self.assertIn("Дани", text)
+        self.assertEqual(self.saved().children[-1].city, "Русе")
+
+    def test_invalid_child_shows_error_and_saves_nothing(self):
+        cases = [
+            {"name": "", "age": "6", "city": "Русе"},          # празно име
+            {"name": "Дани", "age": "0", "city": "Русе"},      # под 1
+            {"name": "Дани", "age": "15", "city": "Русе"},     # над 14
+            {"name": "Дани", "age": "abc", "city": "Русе"},    # не е число
+            {"name": "Дани", "age": "", "city": "Русе"},       # празна възраст
+            {"name": "Дани", "age": "6", "city": "  "},        # празен град
+            {"age": "6", "city": "Русе"},                      # липсва полето за име
+        ]
+        for data in cases:
+            with self.subTest(data=data):
+                text = self.post_text("/children/new", data)
+                self.assertIn("flash-error", text)
+        self.assertEqual(len(self.saved().children), 6)
+
+    def test_age_error_message_is_shown(self):
+        text = self.post_text("/children/new", {"name": "Дани", "age": "99", "city": "Русе"})
+        self.assertIn("между 1 и 14", text)
+
+
+class DeedTests(RouteTestCase):
+
+    def test_good_deed_adds_a_point(self):
+        text = self.post_text("/children/1/deed", {"type": "good"})     # Мария: 5 -> 6
+        self.assertIn("flash-success", text)
+        self.assertIn("<strong>6</strong>", text)
+        self.assertEqual(self.saved().find_child(1).behavior, 6)
+
+    def test_bad_deed_removes_a_point_and_can_make_a_child_naughty(self):
+        self.post_text("/children/5/deed", {"type": "bad"})              # Никола: 0 -> -1
+        child = self.saved().find_child(5)
+        self.assertEqual(child.behavior, -1)
+        self.assertFalse(child.is_nice)
+        self.assertIn("лошо дете", self.get_text("/children/5"))
+
+    def test_invalid_deed_type_shows_error(self):
+        text = self.post_text("/children/1/deed", {"type": "ugly"})
+        self.assertIn("flash-error", text)
+        self.assertEqual(self.saved().find_child(1).behavior, 5)
+
+    def test_deed_for_missing_child_is_404(self):
+        self.post_text("/children/999/deed", {"type": "good"}, status=404)
+
+    def test_deed_route_rejects_get(self):
+        self.assertEqual(self.client.get("/children/1/deed").status_code, 405)
+
+    def test_detail_page_has_both_buttons(self):
+        text = self.get_text("/children/1")
+        self.assertIn('value="good"', text)
+        self.assertIn('value="bad"', text)
+
+
+class LetterTests(RouteTestCase):
+
+    def test_letter_page_marks_current_wishes(self):
+        text = self.get_text("/children/1/letter")                       # Мария: 2, 5, 8
+        self.assertEqual(text.count("checked"), 3)
+
+    def test_unsuitable_toy_is_disabled(self):
+        text = self.get_text("/children/2/letter")                       # Иван е на 5, Дрон е за 10+
+        self.assertIn("disabled", text)
+        self.assertIn("не е подходящ за възраст 5 г.", text)
+
+    def test_choose_wishes_saves_them(self):
+        text = self.post_text("/children/6/letter", {"gifts": ["1", "7"]})    # Теодора, 10 г.
+        self.assertIn("flash-success", text)
+        self.assertEqual([g.id for g in self.saved().find_child(6).wishes], [1, 7])
+
+    def test_fourth_wish_is_rejected_and_old_wishes_stay(self):
+        text = self.post_text("/children/1/letter", {"gifts": ["1", "2", "4", "5"]})
+        self.assertIn("flash-error", text)
+        self.assertIn("повече от 3", text)
+        self.assertEqual([g.id for g in self.saved().find_child(1).wishes], [2, 5, 8])
+
+    def test_too_young_for_toy_is_rejected(self):
+        text = self.post_text("/children/2/letter", {"gifts": ["3"]})         # Дрон за Иван (5 г.)
+        self.assertIn("flash-error", text)
+        self.assertIn("не е подходящ", text)
+        self.assertEqual([g.id for g in self.saved().find_child(2).wishes], [1, 7])
+
+    def test_unknown_gift_is_rejected(self):
+        text = self.post_text("/children/1/letter", {"gifts": ["999"]})
+        self.assertIn("flash-error", text)
+
+    def test_empty_letter_clears_wishes(self):
+        self.post_text("/children/1/letter", {})
+        self.assertEqual(self.saved().find_child(1).wishes, [])
+
+    def test_naughty_child_sees_a_warning_about_coal(self):
+        self.assertIn("въглен", self.get_text("/children/3/letter"))        # Георги
+
+    def test_letter_for_missing_child_is_404(self):
+        self.get_text("/children/999/letter", status=404)
+        self.post_text("/children/999/letter", {"gifts": ["1"]}, status=404)
 
 
 if __name__ == "__main__":
