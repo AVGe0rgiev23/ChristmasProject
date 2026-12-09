@@ -62,6 +62,11 @@ class Child:
     def is_nice(self):
         return self.__behavior >= 0
 
+    @property
+    def mood_percent(self):
+        """Точките за поведение като процент 0-100 за скалата на страницата (50% = граница добро/лошо)."""
+        return max(0, min(100, 50 + self.__behavior * 5))
+
     def add_good_deed(self):
         self.__behavior += 1
 
@@ -77,6 +82,11 @@ class Child:
         if not gift.is_suitable_for(self.age):         # полиморфизъм, без type()
             raise ValueError(f"{gift.name} не е подходящ за възраст {self.age} г.")
         self.__wishes.append(gift)
+
+    @property
+    def free_slots(self):
+        """Колко места за желания са останали свободни (от най-много 3)."""
+        return Child.MAX_WISHES - len(self.__wishes)
 
     def set_wishes(self, gifts):
         """Заменя всички желания наведнъж. При грешка старите желания остават."""

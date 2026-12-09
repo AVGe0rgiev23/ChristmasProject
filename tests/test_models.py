@@ -103,6 +103,26 @@ class ChildTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             Child(9, "Иван", 5, None)
 
+    def test_mood_percent_is_clamped_between_0_and_100(self):
+        self.assertEqual(self.child.mood_percent, 50)          # 0 точки = средата
+        for _ in range(4):
+            self.child.add_good_deed()
+        self.assertEqual(self.child.mood_percent, 70)
+        for _ in range(100):
+            self.child.add_good_deed()
+        self.assertEqual(self.child.mood_percent, 100)
+        for _ in range(300):
+            self.child.add_bad_deed()
+        self.assertEqual(self.child.mood_percent, 0)
+
+    def test_free_slots_counts_remaining_wishes(self):
+        self.assertEqual(self.child.free_slots, 3)
+        self.child.add_wish(self.bear)
+        self.assertEqual(self.child.free_slots, 2)
+        self.child.add_wish(self.book)
+        self.child.add_wish(self.sweet)
+        self.assertEqual(self.child.free_slots, 0)
+
     def test_behavior_is_read_only(self):
         with self.assertRaises(AttributeError):
             self.child.behavior = 100
