@@ -1,35 +1,35 @@
 {% extends "base.html" %}
 {% block title %}Подаръци{% endblock %}
 {% block content %}
-  <h1>Каталог с подаръци</h1>
-  <p><a class="button" href="{{ url_for('gifts.new_gift') }}">+ Нов подарък</a></p>
+  <div class="page-head">
+    <h1>Каталог с подаръци</h1>
+    <p>{{ gifts|length }} подаръка в списъка</p>
+  </div>
 
-  <nav class="filters">
-    <a href="{{ url_for('gifts.list_gifts', sort=current_sort) }}"
-       class="{{ 'active' if not current_category }}">Всички</a>
-    {% for kind in categories %}
-      <a href="{{ url_for('gifts.list_gifts', category=kind, sort=current_sort) }}"
-         class="{{ 'active' if kind == current_category }}">{{ kind }}</a>
-    {% endfor %}
-    <a class="sort" href="{{ url_for('gifts.list_gifts', category=current_category, sort='price') }}">Сортирай по цена</a>
-  </nav>
+  <div class="toolbar">
+    <nav class="filters" aria-label="Филтър по вид">
+      <a href="{{ url_for('gifts.list_gifts', sort=current_sort) }}"
+         class="{{ 'active' if not current_category }}">Всички</a>
+      {% for kind in categories %}
+        <a href="{{ url_for('gifts.list_gifts', category=kind, sort=current_sort) }}"
+           class="{{ 'active' if kind == current_category }}">{{ kind }}</a>
+      {% endfor %}
+      <a class="sort" href="{{ url_for('gifts.list_gifts', category=current_category, sort='price') }}">↕ По цена</a>
+    </nav>
+    <a class="button" href="{{ url_for('gifts.new_gift') }}">+ Нов подарък</a>
+  </div>
 
   {% if gifts %}
-    <table>
-      <thead>
-        <tr><th>Име</th><th>Вид</th><th>Цена</th><th>Време за изработка</th></tr>
-      </thead>
-      <tbody>
-        {% for gift in gifts %}
-          <tr>
-            <td>{{ gift.name }}</td>
-            <td>{{ gift.category() }}</td>
-            <td>{{ "%.2f"|format(gift.price) }} лв.</td>
-            <td>{{ gift.production_time() }} ч.</td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+    <ul class="gift-grid">
+      {% for gift in gifts %}
+        <li class="gift-card" data-kind="{{ gift.category() }}">
+          <span class="gift-icon" aria-hidden="true"></span>
+          <div class="gift-name">{{ gift.name }}</div>
+          <div class="gift-meta">{{ gift.category() }} · {{ gift.production_time() }} ч. изработка</div>
+          <div class="gift-price">{{ "%.2f"|format(gift.price) }} лв.</div>
+        </li>
+      {% endfor %}
+    </ul>
   {% else %}
     <p class="empty">Няма подаръци в тази категория.</p>
   {% endif %}
