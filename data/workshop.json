@@ -1,0 +1,21 @@
+{
+  "gifts": [
+    {"id": 1, "type": "Играчка", "name": "Плюшено мече", "price": 24.9, "min_age": 1},
+    {"id": 2, "type": "Играчка", "name": "Конструктор", "price": 59.9, "min_age": 6},
+    {"id": 3, "type": "Играчка", "name": "Дрон", "price": 89.0, "min_age": 10},
+    {"id": 4, "type": "Играчка", "name": "Кукла", "price": 34.5, "min_age": 3},
+    {"id": 5, "type": "Книга", "name": "Приказки за лека нощ", "price": 19.9, "pages": 250},
+    {"id": 6, "type": "Книга", "name": "Енциклопедия на космоса", "price": 39.0, "pages": 480},
+    {"id": 7, "type": "Сладкиш", "name": "Шоколадов Дядо Коледа", "price": 6.5, "weight_g": 150},
+    {"id": 8, "type": "Сладкиш", "name": "Медени курабии", "price": 8.9, "weight_g": 300},
+    {"id": 9, "type": "Сладкиш", "name": "Бонбони", "price": 4.5, "weight_g": 200}
+  ],
+  "children": [
+    {"id": 1, "name": "Мария", "age": 7, "city": "София", "behavior": 5, "wishes": [2, 5, 8]},
+    {"id": 2, "name": "Иван", "age": 5, "city": "Пловдив", "behavior": 2, "wishes": [1, 7]},
+    {"id": 3, "name": "Георги", "age": 9, "city": "София", "behavior": -3, "wishes": [2]},
+    {"id": 4, "name": "Елица", "age": 12, "city": "Варна", "behavior": 8, "wishes": [3, 6]},
+    {"id": 5, "name": "Никола", "age": 3, "city": "Пловдив", "behavior": 0, "wishes": [1]},
+    {"id": 6, "name": "Теодора", "age": 10, "city": "Бургас", "behavior": 1, "wishes": []}
+  ]
+}
