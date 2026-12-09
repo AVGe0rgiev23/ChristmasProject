@@ -1,9 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Не е намерено{% endblock %}
 {% block content %}
-  <section class="hero">
+  <section class="card not-found">
+    <span class="not-found-code" aria-hidden="true">404</span>
     <h1>Ох! Тази страница се е изгубила в снега ❄️</h1>
-    <p>Такава страница или такова дете не съществува.</p>
-    <p><a class="button" href="{{ url_for('main.index') }}">Към началото</a></p>
+    <p class="lead">Такава страница или такова дете не съществува.</p>
+    <p><a class="button button-big" href="{{ url_for('main.index') }}">🏠 Към началото</a></p>
   </section>
 {% endblock %}

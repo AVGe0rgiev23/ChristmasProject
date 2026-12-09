@@ -1,17 +1,68 @@
 {% extends "base.html" %}
 {% block content %}
   <section class="hero">
-    <h1>Добре дошли в работилницата на Дядо Коледа!</h1>
-    <p>Елфите са в готовност: пишем писма, броим добрите дела и опаковаме подаръците.</p>
+    <div class="hero-text">
+      <p class="eyebrow">Северен полюс · Работилница №1</p>
+      <h1>Работилницата на Дядо Коледа</h1>
+      <p class="lead">Елфите са в готовност: четем писмата, броим добрите дела и опаковаме подаръците.</p>
 
-    <div class="countdown">
-      {% if days == 0 %}
-        <strong>Днес е Коледа! 🎅</strong>
-      {% elif days == 1 %}
-        До Коледа остава <strong>1</strong> ден
-      {% else %}
-        До Коледа остават <strong>{{ days }}</strong> дни
-      {% endif %}
+      <div class="countdown">
+        {% if days == 0 %}
+          <p class="countdown-today">Днес е Коледа! 🎅</p>
+        {% else %}
+          <p class="countdown-title">До Коледа {{ 'остава' if days == 1 else 'остават' }}</p>
+          <div class="countdown-tiles">
+            {% for digit in "%02d"|format(days) %}<span class="digit">{{ digit }}</span>{% endfor %}
+            <span class="unit">{{ 'ден' if days == 1 else 'дни' }}</span>
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="hero-actions">
+        <a class="button button-big" href="{{ url_for('children.list_children') }}">✉️ Писма на децата</a>
+        <a class="button button-big button-ghost" href="{{ url_for('main.report') }}">📋 Отчет</a>
+      </div>
     </div>
+
+    <div class="hero-art" aria-hidden="true">
+      <svg class="tree" viewBox="0 0 200 270" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="100" cy="258" rx="82" ry="10" fill="#e9f1f5" opacity=".85"/>
+        <rect x="86" y="222" width="28" height="34" rx="3" fill="#8a5a2b"/>
+        <polygon points="100,28 160,108 40,108" fill="#3fae74"/>
+        <polygon points="100,66 176,166 24,166" fill="#2f9e62"/>
+        <polygon points="100,108 192,228 8,228" fill="#1f6b45"/>
+        <path d="M58 96 Q100 118 142 96" stroke="#ffe08a" stroke-width="2.5" fill="none" stroke-dasharray="3 6" stroke-linecap="round"/>
+        <path d="M44 154 Q100 184 156 154" stroke="#ffe08a" stroke-width="2.5" fill="none" stroke-dasharray="3 6" stroke-linecap="round"/>
+        <path d="M28 214 Q100 250 172 214" stroke="#ffe08a" stroke-width="2.5" fill="none" stroke-dasharray="3 6" stroke-linecap="round"/>
+        <circle class="bulb" cx="84" cy="88" r="6" fill="#ff5a5f"/>
+        <circle class="bulb" cx="118" cy="82" r="6" fill="#ffd24d"/>
+        <circle class="bulb" cx="70" cy="142" r="7" fill="#5aa9ff"/>
+        <circle class="bulb" cx="104" cy="136" r="7" fill="#ff5a5f"/>
+        <circle class="bulb" cx="138" cy="146" r="7" fill="#ffd24d"/>
+        <circle class="bulb" cx="52" cy="204" r="8" fill="#ffd24d"/>
+        <circle class="bulb" cx="92" cy="196" r="8" fill="#5aa9ff"/>
+        <circle class="bulb" cx="130" cy="200" r="8" fill="#ff5a5f"/>
+        <circle class="bulb" cx="160" cy="214" r="8" fill="#4be38a"/>
+        <polygon class="star" points="100,4 106,20 123,20 109,30 114,46 100,36 86,46 91,30 77,20 94,20" fill="#f5c542"/>
+      </svg>
+    </div>
+  </section>
+
+  <section class="features">
+    <a class="feature" href="{{ url_for('gifts.list_gifts') }}">
+      <span class="feature-icon" aria-hidden="true">🎁</span>
+      <h3>Подаръци</h3>
+      <p>Каталог с играчки, книги и сладкиши.</p>
+    </a>
+    <a class="feature" href="{{ url_for('children.list_children') }}">
+      <span class="feature-icon" aria-hidden="true">🧒</span>
+      <h3>Деца</h3>
+      <p>Добри и лоши дела, и писмо до Дядо Коледа.</p>
+    </a>
+    <a class="feature" href="{{ url_for('main.report') }}">
+      <span class="feature-icon" aria-hidden="true">📋</span>
+      <h3>Отчет</h3>
+      <p>Колко работа чака елфите тази година.</p>
+    </a>
   </section>
 {% endblock %}
