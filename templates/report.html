@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Отчет на работилницата{% endblock %}
+{% block content %}
+  <h1>Отчет на работилницата</h1>
+
+  {% if report.deliveries %}
+    <section class="stats">
+      <div class="stat">
+        <span class="stat-value">{{ report.total_hours }} ч.</span>
+        <span class="stat-label">общо време за изработка</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value">{{ "%.2f"|format(report.total_price) }} лв.</span>
+        <span class="stat-label">обща стойност</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value">{{ report.gift_count }}</span>
+        <span class="stat-label">подаръка за опаковане</span>
+      </div>
+    </section>
+
+    <section class="report-columns">
+      <div class="report-box report-nice">
+        <h2>Добри деца ({{ report.nice|length }})</h2>
+        <ul class="delivery-list">
+          {% for delivery in report.deliveries if delivery.child.is_nice %}
+            <li>
+              <a href="{{ url_for('children.detail', child_id=delivery.child.id) }}">{{ delivery.child.name }}</a>
+              <ul>
+                {% for gift in delivery.gifts %}
+                  <li>🎁 {{ gift.describe() }}</li>
+                {% else %}
+                  <li class="empty">не е написало писмо</li>
+                {% endfor %}
+              </ul>
+            </li>
+          {% else %}
+            <li class="empty">Няма добри деца.</li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="report-box report-naughty">
+        <h2>Лоши деца ({{ report.naughty|length }})</h2>
+        <ul class="delivery-list">
+          {% for delivery in report.deliveries if not delivery.child.is_nice %}
+            <li>
+              <a href="{{ url_for('children.detail', child_id=delivery.child.id) }}">{{ delivery.child.name }}</a>
+              <ul>
+                {% for gift in delivery.gifts %}
+                  <li>🪨 {{ gift.describe() }}</li>
+                {% endfor %}
+              </ul>
+            </li>
+          {% else %}
+            <li class="empty">Няма лоши деца – браво!</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </section>
+
+    <h2>Подаръци по вид</h2>
+    <ul class="bars">
+      {% for bar in report.category_bars %}
+        <li>
+          <span class="bar-name">{{ bar.name }}</span>
+          <progress value="{{ bar.percent }}" max="100">{{ bar.percent }}%</progress>
+          <span class="bar-count">{{ bar.count }} ({{ bar.percent }}%)</span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="empty">Все още няма деца. <a href="{{ url_for('children.new_child') }}">Добави първото дете</a>, за да видиш отчета.</p>
+  {% endif %}
+{% endblock %}
